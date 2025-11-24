@@ -3,8 +3,93 @@ import base64
 import streamlit as st
 from ollama import chat
 
-# Set Streamlit page configuration (optional)
-st.set_page_config(page_title="Ollama Streaming Chat", layout="centered")
+st.set_page_config(page_title="Ollama Streaming Chat", layout="wide")
+
+
+def apply_responsive_styles():
+    """Inject responsive styles for different viewport sizes."""
+
+    st.markdown(
+        """
+        <style>
+            :root {
+                --content-max-width: 1100px;
+                --content-max-width-large: 1400px;
+            }
+
+            /* Center and constrain the main content for wide displays */
+            [data-testid="stAppViewContainer"] > main {
+                display: flex;
+                justify-content: center;
+            }
+
+            [data-testid="stAppViewContainer"] > main > div {
+                width: 100%;
+            }
+
+            .responsive-container {
+                width: 100%;
+                max-width: var(--content-max-width);
+                margin: 0 auto;
+                padding: clamp(0.75rem, 1.5vw, 2rem);
+            }
+
+            @media (min-width: 1600px) {
+                .responsive-container {
+                    max-width: var(--content-max-width-large);
+                }
+            }
+
+            @media (max-width: 640px) {
+                [data-testid="stChatInput"] {
+                    padding: 0.5rem;
+                }
+            }
+
+            .app-header {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.35rem;
+                text-align: center;
+            }
+
+            @media (min-width: 768px) {
+                .app-header {
+                    flex-direction: row;
+                    justify-content: center;
+                    gap: 0.75rem;
+                    text-align: left;
+                }
+            }
+
+            .app-title {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .app-title img {
+                width: clamp(32px, 4vw, 48px);
+                height: clamp(32px, 4vw, 48px);
+            }
+
+            .app-title h1 {
+                margin: 0;
+                font-size: clamp(1.5rem, 2vw + 1rem, 2.5rem);
+            }
+
+            .app-subtitle {
+                margin: 0;
+                color: #666;
+                font-size: clamp(0.95rem, 1vw + 0.5rem, 1.2rem);
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 def process_thinking_stream(stream):
     """Process streaming response with native thinking support."""
@@ -92,23 +177,30 @@ def handle_user_input():
 
 def main():
     """Main function to handle the chat interface and streaming responses."""
+    apply_responsive_styles()
+
     # Load and encode logos
     openai_logo = base64.b64encode(open("assets/openai.png", "rb").read()).decode()
     ollama_logo = base64.b64encode(open("assets/ollama.png", "rb").read()).decode()
-    
+
     st.markdown(f"""
-    <div style='text-align: center; margin-bottom: 2rem;'>
-        <h1 style='margin-bottom: 1rem;'>
-            <img src="data:image/png;base64,{openai_logo}" width="40" style="vertical-align: middle; margin-right: 10px;">
-            GPT-OSS Chat
-            <img src="data:image/png;base64,{ollama_logo}" width="40" style="vertical-align: middle; margin-left: 10px;">
-        </h1>
-        <h4 style='color: #666; margin-top: 0;'>With thinking UI! 💡</h4>
+    <div class='responsive-container'>
+        <div class='app-header'>
+            <div class='app-title'>
+                <img src="data:image/png;base64,{openai_logo}" alt="OpenAI logo">
+                <h1>GPT-OSS Chat</h1>
+                <img src="data:image/png;base64,{ollama_logo}" alt="Ollama logo">
+            </div>
+            <h4 class='app-subtitle'>With thinking UI! 💡</h4>
+        </div>
     </div>
     """, unsafe_allow_html=True)
-    
-    display_chat_history()
-    handle_user_input()
+
+    with st.container():
+        st.markdown("<div class='responsive-container'>", unsafe_allow_html=True)
+        display_chat_history()
+        handle_user_input()
+        st.markdown("</div>", unsafe_allow_html=True)
 
 if __name__ == "__main__":
     # Initialize session state
